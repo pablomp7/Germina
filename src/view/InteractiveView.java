@@ -49,4 +49,48 @@ public class InteractiveView extends BaseView {
                 case 0:
                     finalizar();
                     break;}
-        } while (opcion != 0);}}
+        } while (opcion != 0);}
+
+        
+ @Override
+    public void mostrarMensaje(String mensaje) {
+        System.out.println(mensaje);}
+
+    @Override
+    public void mostrarError(String mensaje) {
+        System.out.println(Esdia.ANSI_RED + "ERROR: " + mensaje + Esdia.ANSI_RESET);}
+
+    @Override
+    public void finalizar() {
+        controlador.finalizar();
+        System.out.println("¡Hasta pronto!");}
+
+    //  Utilidades de entrada 
+    // Pido una fecha hasta que se escriba bien
+
+    private LocalDate leerFecha(String prompt) {
+        while (true) {
+            String texto = Esdia.readString_ne(prompt + " (dd/mm/aaaa): ");
+            try {
+                return LocalDate.parse(texto.trim(), FORMATO_FECHA);
+            } catch (DateTimeParseException e) {
+                mostrarError("Fecha no válida, prueba otra vez");}}}
+
+    private Familia leerFamilia() {
+        Familia[] familias = Familia.values();
+        System.out.println("Familias disponibles:");
+        for (int i = 0; i < familias.length; i++) {
+            System.out.println((i + 1) + ". " + familias[i] + " (" + familias[i].getEjemplos() + ")");}
+        int n = Esdia.readInt("Elige la familia: ", 1, familias.length);
+        return familias[n - 1];}
+
+    private String leerBancal() {
+        try {
+            List<String> bancales = controlador.getBancales();
+            if (bancales.isEmpty()) {
+                System.out.println("Todavía no hay bancales, escribe uno nuevo.");
+            } else {
+                System.out.println("Bancales existentes: " + String.join(", ", bancales));}
+        } catch (Exception e) {
+            mostrarError(e.getMessage());}
+        return Esdia.readString_ne("Bancal (puedes escribir uno nuevo): ");}
