@@ -47,7 +47,7 @@ public class Model {
 
         if (especie == null || especie.trim().isEmpty()) {throw new HuertoException("La especie no puede estar vacía");}
         if (familia == null) {throw new HuertoException("Hay que indicar una familia");}
-        if (bancal.trim().isEmpty()) {throw new HuertoException("El bancal no puede estar vacío");}
+        if (bancal == null || bancal.trim().isEmpty()) {throw new HuertoException("El bancal no puede estar vacío");}
         if (fechaSiembra == null) {throw new HuertoException("Hay que indicar la fecha de siembra");}
         if (diasHastaCosecha < 1 || diasHastaCosecha > 730) {throw new HuertoException("Los días hasta la cosecha deben estar entre 1 y 730");}
         if (riegoCadaDias < 1 || riegoCadaDias > diasHastaCosecha) {throw new HuertoException("El riego debe ser cada 1 día como mínimo y no más que los días hasta la cosecha");
@@ -62,8 +62,32 @@ public class Model {
         Cultivo c = new Cultivo(especie.trim(), familia, normalizarBancal(bancal),
                 fechaSiembra, diasHastaCosecha, riegoCadaDias);
 
+
         repositorio.agregarCultivo(c);
         guardarSiProcede();
         return c;
     }
+
+    // Listado completo, más recientes primero
+        public List<Cultivo> getCultivosPorFechaSiembra() throws RepositoryException {
+        List<Cultivo> lista = new ArrayList<>(repositorio.getTodosLosCultivos());
+        lista.sort(Comparator.comparing(Cultivo::getFechaSiembra).reversed());
+        return lista;
+    }
+
+        public List<Cultivo> getCultivosPorBancal(String bancal) throws RepositoryException {
+        String normalizado = normalizarBancal(bancal);
+        List<Cultivo> resultado = new ArrayList<>();
+
+        for (Cultivo c : getCultivosPorFechaSiembra()) {
+            if (c.getBancal().equals(normalizado)) {
+                resultado.add(c);}}
+        return resultado;}
+
+    // Los bancales salen de los cultivos que existen. Uso TreeSet para que salgan ordenados y sin repetir
+    public List<String> getBancales() throws RepositoryException {
+        TreeSet<String> bancales = new TreeSet<>();
+        for (Cultivo c : repositorio.getTodosLosCultivos()) {
+            bancales.add(c.getBancal());}
+        return new ArrayList<>(bancales);}
 }
