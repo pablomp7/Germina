@@ -28,12 +28,35 @@ public class Controller {
             if (total > 0) {
                 vista.mostrarMensaje("Se han cargado " + total + " cultivo(s) del fichero anterior.");
             } else {
-                vista.mostrarMensaje("No hay datos previos (o el fichero está vacío). Parece la primera ejecución.");
-            }
+                vista.mostrarMensaje("No hay datos previos (o el fichero está vacío). Parece la primera ejecución.");}
         } catch (RepositoryException e) {
             vista.mostrarError("Error al cargar los datos: " + e.getMessage());}
 
         vista.iniciar();
-    }
+   
+        }
 
+    // Al salir guardo el estado y le digo a la vista cómo ha ido
+    public void finalizar() {
+        try {
+            modelo.guardarDatos();
+            vista.mostrarMensaje("Datos guardados correctamente.");
+        } catch (RepositoryException e) {
+            vista.mostrarError("No se han podido guardar los datos: " + e.getMessage());
+        }}
+
+    // Las excepciones del modelo las dejo subir hasta la vista, que es la que hace el try/catch
+    public Cultivo agregarCultivo(String especie, Familia familia, String bancal, LocalDate fechaSiembra,
+            int diasHastaCosecha, int riegoCadaDias) throws HuertoException, RepositoryException {
+        return modelo.agregarCultivo(especie, familia, bancal, fechaSiembra, diasHastaCosecha, riegoCadaDias);}
+
+    public List<Cultivo> getCultivosPorFechaSiembra() throws RepositoryException {return modelo.getCultivosPorFechaSiembra();}
+
+    public List<Cultivo> getCultivosPorBancal(String bancal) throws RepositoryException {return modelo.getCultivosPorBancal(bancal);}
+
+    public List<String> getBancales() throws RepositoryException {return modelo.getBancales();}
+
+    public LocalDate hoy() {
+        return modelo.hoy();}
 }
+
