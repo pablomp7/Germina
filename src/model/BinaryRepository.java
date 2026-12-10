@@ -9,7 +9,6 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 
 
-
 public class BinaryRepository implements IRepository {
 
     // fichero germina.bin en el home del usuario
@@ -17,20 +16,61 @@ public class BinaryRepository implements IRepository {
     // aquí mantengo los cultivos en memoria mientras corre el programa
     private ArrayList<Cultivo> cultivos = new ArrayList<>();
 
+
+
     @SuppressWarnings("unchecked")
     @Override
     public void cargar() throws RepositoryException {
-
-     // si no existe el fichero es la primera ejecución, no es un error
+        // si no existe el fichero es la primera ejecución, no es un error
         if (!Files.exists(ruta)) {
             cultivos = new ArrayList<>();
-            return;
-        }
+            return;}
 
         try (ObjectInputStream ois = new ObjectInputStream(Files.newInputStream(ruta))) {
-       cultivos = (ArrayList<Cultivo>) ois.readObject();
+    cultivos = (ArrayList<Cultivo>) ois.readObject();
         } catch (IOException | ClassNotFoundException e) {
-            throw new RepositoryException("No se han podido cargar los datos de " + ruta, e);}
+            throw new RepositoryException("No se han podido cargar los datos de " + ruta, e);
+        }}
+
+
+
+    @Override
+    public void guardar() throws RepositoryException {
+        try (ObjectOutputStream oos = new ObjectOutputStream(Files.newOutputStream(ruta))) {
+            oos.writeObject(cultivos);
+        } catch (IOException e) {
+            throw new RepositoryException("No se han podido guardar los datos en " + ruta, e);}}
+
+
+
+    @Override
+    public Cultivo agregarCultivo(Cultivo c) throws RepositoryException {
+        if (cultivos.contains(c)) {
+            throw new RepositoryException("Ya existe un cultivo con ese identificador");
+        }
+        cultivos.add(c);
+        return c;}
+
+    @Override
+    public void eliminarCultivo(Cultivo c) throws RepositoryException {
+        if (!cultivos.remove(c)) {
+            throw new RepositoryException("El cultivo que se quiere eliminar no existe");}
     }
 
+
+
+    @Override
+    public void modificarCultivo(Cultivo c) throws RepositoryException {
+        int pos = cultivos.indexOf(c);
+        if (pos == -1) {
+            throw new RepositoryException("El cultivo que se quiere modificar no existe");}
+        cultivos.set(pos, c);
+    }
+
+    
+
+    @Override
+    public ArrayList<Cultivo> getTodosLosCultivos() throws RepositoryException {
+        return cultivos;
+    }
 }
