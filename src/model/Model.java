@@ -54,7 +54,74 @@ public class Model {
         }
     }
 
-    public Cultivo agregarCultivo(String especie, Familia familia, String bancal, LocalDate fechaSiembra,
+    private void validarTarea(TipoTarea tipo, LocalDate fecha, String descripcion) throws HuertoException {
+        if (tipo == null) {throw new HuertoException("Hay que indicar el tipo de tarea");}
+        if (fecha == null) {throw new HuertoException("Hay que indicar la fecha de la tarea");}
+        if (descripcion == null || descripcion.trim().isEmpty()) {throw new HuertoException("La descripción de la tarea no puede estar vacía");}}
+
+    // compruebo que la tarea pertenezca a ese cultivo
+    private void comprobarPertenece(Cultivo c, Tarea t) throws HuertoException {
+        if (c == null || t == null || !c.getTareas().contains(t)) {
+            throw new HuertoException("La tarea no pertenece a este cultivo");
+        }}
+
+    // el cultivo está cosechado si tiene alguna tarea de cosecha completada
+    private void recalcularCosechado(Cultivo c) {
+        boolean cosechado = false;
+        for (Tarea t : c.getTareas()) {
+            if (t.getTipo() == TipoTarea.COSECHA && t.isCompletada()) {
+                cosechado = true;
+            }}
+        c.setCosechado(cosechado);}
+
+    // comprueba si ya hay una tarea generada y completada de este tipo
+    private boolean existeGeneradaCompletada(Cultivo c, TipoTarea tipo) {
+        for (Tarea t : c.getTareas()) {
+            if (t.isGenerada() && t.isCompletada() && t.getTipo() == tipo) {
+                return true;
+            }}
+            return false;}
+
+    // comprueba si ya hay un riego completado ese día
+    private boolean hayRiegoCompletado(Cultivo c, LocalDate fecha) {
+        for (Tarea t : c.getTareas()) {
+            if (t.getTipo() == TipoTarea.RIEGO && t.isCompletada() && t.getFecha().equals(fecha)) {
+                return true;
+            }}
+        return false;}
+
+
+
+    // genera las tareas automáticas que falten en el cultivo
+    private void generarTareas(Cultivo c) {
+        List<Tarea> tareas = c.getTareas();
+        LocalDate siembra = c.getFechaSiembra();
+        int dias = c.getDiasHastaCosecha();
+        int cada = c.getRiegoCadaDias();
+        String especie = c.getEspecie();
+
+        if (!existeGeneradaCompletada(c, TipoTarea.SIEMBRA)) {
+            tareas.add(new Tarea(TipoTarea.SIEMBRA, siembra, "Sembrar " + especie, true));
+        }
+
+        // riegos: ni el día de siembra ni el de cosecha
+        for (int d = cada; d < dias; d += cada) {
+            LocalDate fecha = siembra.plusDays(d);
+            if (!hayRiegoCompletado(c, fecha)) {
+                tareas.add(new Tarea(TipoTarea.RIEGO, fecha, "Regar " + especie, true));
+            }}
+
+        if (!existeGeneradaCompletada(c, TipoTarea.ABONADO)) {
+            tareas.add(new Tarea(TipoTarea.ABONADO, siembra.plusDays(dias / 2), "Abonar " + especie, true));
+        }
+
+        if (!existeGeneradaCompletada(c, TipoTarea.COSECHA)) {
+            tareas.add(new Tarea(TipoTarea.COSECHA, siembra.plusDays(dias), "Cosechar " + especie, true));
+        }}
+
+        
+
+public Cultivo agregarCultivo(String especie, Familia familia, String bancal, LocalDate fechaSiembra,
             int diasHastaCosecha, int riegoCadaDias) throws HuertoException, RepositoryException {
 
         validarDatos(especie, familia, bancal, fechaSiembra, diasHastaCosecha, riegoCadaDias);
@@ -62,6 +129,7 @@ public class Model {
         Cultivo c = new Cultivo(especie.trim(), familia, normalizarBancal(bancal),
                 fechaSiembra, diasHastaCosecha, riegoCadaDias);
 
+        generarTareas(c);
 
         repositorio.agregarCultivo(c);
         guardarSiProcede();
