@@ -40,9 +40,10 @@ public class InteractiveView extends BaseView {
             System.out.println("3. Listar cultivos por bancal");
             System.out.println("4. Exportar / importar (JSON)");
             System.out.println("5. Agenda (próximos 7 días)");
+            System.out.println("6. Calendario");
             System.out.println("0. Salir");
 
-            opcion = Esdia.readInt("Opción: ", 0, 5);
+            opcion = Esdia.readInt("Opción: ", 0, 6);
 
             switch (opcion) {
                 case 1:
@@ -59,6 +60,10 @@ public class InteractiveView extends BaseView {
                     break;
                 case 5:
                     agenda();
+                    break;
+                case 6:
+                    // lo creo aquí porque el controlador se asigna después de crear la vista
+                    new CalendarMenu(controlador, this, modoAscii).ejecutar();
                     break;
                 case 0:
                     finalizar();
