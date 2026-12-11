@@ -234,13 +234,42 @@ public class InteractiveView extends BaseView {
                     + (c.isCosechado() ? " | COSECHADO" : ""));}
     
     
-    
-    
-    
-    
-    
-    
-    
+    // Submenú del cultivo seleccionado
+    private void mostrarDetalle(Cultivo c) {
+        boolean seguir = true;
+
+        while (seguir) {
+            
+            
+            pintarDetalle(c);
+
+            System.out.println("\n1. Modificar cultivo");
+            System.out.println("2. Añadir tarea manual");
+            System.out.println("3. Gestionar una tarea");
+            System.out.println("4. Eliminar cultivo");
+            System.out.println("0. Volver");
+
+            int opcion = Esdia.readInt("Opción: ", 0, 4);
+
+            switch (opcion) {
+                case 1:
+                    modificarCultivo(c);
+                    break;
+                case 2:
+                    anadirTarea(c);
+                    break;
+                case 3:
+                    gestionarTarea(c);
+                    break;
+                case 4:
+                    // si lo borro salgo del bucle porque el cultivo ya no existe
+                    if (eliminarCultivo(c)) {
+                        seguir = false;}
+                    break;
+                case 0:
+                    seguir = false;
+                    break;}
+                }}
     
     
     
