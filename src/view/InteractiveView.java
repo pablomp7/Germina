@@ -240,7 +240,6 @@ public class InteractiveView extends BaseView {
 
         while (seguir) {
             
-            
             pintarDetalle(c);
 
             System.out.println("\n1. Modificar cultivo");
@@ -271,7 +270,116 @@ public class InteractiveView extends BaseView {
                     break;}
                 }}
     
-    
-    
+    private void pintarDetalle(Cultivo c) {
+        System.out.println("\n--- DETALLE DEL CULTIVO ---");
+        System.out.println("Especie: " + c.getEspecie());
+        System.out.println("Familia: " + c.getFamilia());
+        System.out.println("Bancal: " + c.getBancal());
+        System.out.println("Fecha de siembra: " + c.getFechaSiembra().format(FORMATO_FECHA));
+        System.out.println("Días hasta la cosecha: " + c.getDiasHastaCosecha());
+        System.out.println("Fecha prevista de cosecha: " + c.getFechaCosecha().format(FORMATO_FECHA));
+        System.out.println("Riego cada " + c.getRiegoCadaDias() + " días");
+        System.out.println("Estado: " + (c.isCosechado() ? "cosechado" : "en cultivo"));
+
+        List<Tarea> tareas = controlador.getTareasOrdenadas(c);
+        System.out.println("\nTareas (" + tareas.size() + "):");
+        if (tareas.isEmpty()) {
+            System.out.println("  (ninguna)");}
+        for (int i = 0; i < tareas.size(); i++) {
+            System.out.println("  " + (i + 1) + ". " + describirTarea(tareas.get(i)));}}
+
+    // [x] hecha, [ ] pendiente; avisa si está atrasada o si la metimos a mano
+    private String describirTarea(Tarea t) {
+        String estado = t.isCompletada() ? "[x]" : "[ ]";
+        String extra = "";
+        if (controlador.isAtrasada(t)) {
+            extra += " ¡ATRASADA!";}
+        if (!t.isGenerada()) {
+            extra += " (manual)";}
+        return estado + " " + t.getFecha().format(FORMATO_FECHA) + " " + t.getTipo()
+                + " - " + t.getDescripcion() + extra;}
+
+    private void modificarCultivo(Cultivo c) {
+        System.out.println("\n--- MODIFICAR CULTIVO (intro para dejar igual) ---");
+
+        String especie = leerTextoOpcional("Especie", c.getEspecie());
+        Familia familia = leerFamiliaOpcional(c.getFamilia());
+        String bancal = leerTextoOpcional("Bancal", c.getBancal());
+        LocalDate fecha = leerFechaOpcional("Fecha de siembra", c.getFechaSiembra());
+        int dias = leerEnteroOpcional("Días hasta la cosecha", c.getDiasHastaCosecha(), 1, 730);
+        int riego = leerEnteroOpcional("Riego cada (días)", c.getRiegoCadaDias(), 1, dias);
+
+        try {
+            controlador.modificarCultivo(c, especie, familia, bancal, fecha, dias, riego);
+            mostrarMensaje("Cultivo modificado.");
+        } catch (Exception e) {
+            mostrarError(e.getMessage());}}
+
+    private boolean eliminarCultivo(Cultivo c) {
+        boolean seguro = Esdia.siOno("¿Seguro que quieres eliminar el cultivo y todas sus tareas?");
+        if (!seguro) {
+            return false;}
+        try {
+            controlador.eliminarCultivo(c);
+            mostrarMensaje("Cultivo eliminado.");
+            return true;
+        } catch (Exception e) {
+            mostrarError(e.getMessage());
+            return false;}}
+
+        // Alta y gestión de tareas del cultivo
+        private void anadirTarea(Cultivo c) {
+        System.out.println("\n--- NUEVA TAREA MANUAL ---");
+
+        TipoTarea tipo = leerTipoTarea();
+        LocalDate fecha = leerFecha("Fecha de la tarea");
+        String descripcion = Esdia.readString_ne("Descripción: ");
+
+        try {
+            controlador.agregarTareaManual(c, tipo, fecha, descripcion);
+            mostrarMensaje("Tarea añadida.");
+        } catch (Exception e) {mostrarError(e.getMessage());}}
+
+        private void gestionarTarea(Cultivo c) {
+        List<Tarea> tareas = controlador.getTareasOrdenadas(c);
+        if (tareas.isEmpty()) {
+            mostrarMensaje("Este cultivo no tiene tareas.");
+            return;}
+
+        // pinto la lista numerada para que elija cuál tocar
+        for (int i = 0; i < tareas.size(); i++) {
+            System.out.println("  " + (i + 1) + ". " + describirTarea(tareas.get(i)));}
+        int n = Esdia.readInt("Número de tarea (0 = cancelar): ", 0, tareas.size());
+        if (n == 0) {
+            return;}
+        Tarea t = tareas.get(n - 1);
+
+        System.out.println("1. Marcar como completada / pendiente");
+        System.out.println("2. Modificar");
+        System.out.println("3. Eliminar");
+        System.out.println("0. Cancelar");
+        int opcion = Esdia.readInt("Opción: ", 0, 3);
+
+        try {
+            switch (opcion) {
+                case 1:
+                    controlador.marcarCompletada(c, t, !t.isCompletada());
+                    mostrarMensaje(t.isCompletada() ? "Tarea completada." : "Tarea pendiente otra vez.");
+                    break;
+                case 2:
+                    TipoTarea tipo = leerTipoTareaOpcional(t.getTipo());
+                    LocalDate fecha = leerFechaOpcional("Fecha", t.getFecha());
+                    String descripcion = leerTextoOpcional("Descripción", t.getDescripcion());
+                    controlador.modificarTarea(c, t, tipo, fecha, descripcion);
+                    mostrarMensaje("Tarea modificada.");
+                    break;
+                case 3:
+                    if (Esdia.siOno("¿Eliminar la tarea?")) {
+                        controlador.eliminarTarea(c, t);
+                        mostrarMensaje("Tarea eliminada.");}
+                    break;
+                case 0:
+                    break;}
+        } catch (Exception e) {mostrarError(e.getMessage());}}
     
                 }
