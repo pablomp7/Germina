@@ -382,7 +382,7 @@ public class InteractiveView extends BaseView {
 
         //Exportar e importar el menu
 
-        private void menuExportarImportar() {
+    private void menuExportarImportar() {
         System.out.println("\n--- EXPORTAR / IMPORTAR ---");
         System.out.println("1. Exportar cultivos a un fichero JSON");
         System.out.println("2. Importar cultivos desde un fichero JSON");
@@ -391,7 +391,7 @@ public class InteractiveView extends BaseView {
         int opcion = Esdia.readInt("Opción: ", 0, 2);
 
         try {
-            switch (opcion) 
+            switch (opcion) {
                 case 1:
                     String destino = Esdia.readString_ne("Nombre del fichero (en tu carpeta personal, ej. huerto.json): ");
                     controlador.exportarCultivos(destino);
@@ -412,5 +412,5 @@ public class InteractiveView extends BaseView {
             }
         } catch (Exception e) {
             mostrarError(e.getMessage());
-        }}
+        }}}
     
