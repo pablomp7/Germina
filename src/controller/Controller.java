@@ -3,14 +3,18 @@ package controller;
 import java.time.LocalDate;
 import java.util.List;
 
+import model.BackupIOException;
 import model.Cultivo;
 import model.Familia;
 import model.HuertoException;
 import model.Model;
 import model.RepositoryException;
+import model.ResultadoImportacion;
 import view.BaseView;
 import model.Tarea;
 import model.TipoTarea;
+import model.ResultadoImportacion;
+import model.BackupIOException;
 
 public class Controller {
 
@@ -79,5 +83,16 @@ public class Controller {
 
     public LocalDate hoy() {
         return modelo.hoy();}
+
+    public void exportarCultivos(String nombreFichero) throws BackupIOException, RepositoryException {
+        modelo.exportarCultivos(nombreFichero);
+    }
+
+    public ResultadoImportacion importarCultivos(String nombreFichero)
+            throws BackupIOException, RepositoryException {
+        return modelo.importarCultivos(nombreFichero);
+    }
+
+
 }
 

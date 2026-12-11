@@ -30,15 +30,16 @@ public class InteractiveView extends BaseView {
 
         int opcion;
 
-        // Bucle principal del menú, de aquí no salgo hasta que pulse el 0
+// Bucle principal del menú, de aquí no salgo hasta que pulse el 0
         do {
             System.out.println("\n--- MENÚ PRINCIPAL ---");
             System.out.println("1. Nuevo cultivo");
             System.out.println("2. Listar todos los cultivos");
             System.out.println("3. Listar cultivos por bancal");
+            System.out.println("4. Exportar / importar (JSON)");
             System.out.println("0. Salir");
 
-            opcion = Esdia.readInt("Opción: ", 0, 3);
+            opcion = Esdia.readInt("Opción: ", 0, 4);
 
             switch (opcion) {
                 case 1:
@@ -49,6 +50,9 @@ public class InteractiveView extends BaseView {
                     break;
                 case 3:
                     listarPorBancal();
+                    break;
+                case 4:
+                    menuExportarImportar();
                     break;
                 case 0:
                     finalizar();
