@@ -13,6 +13,7 @@ import model.Familia;
 import model.ResultadoImportacion;
 import model.Tarea;
 import model.TipoTarea;
+import model.TareaCultivo;
 
 public class InteractiveView extends BaseView {
 
@@ -38,9 +39,10 @@ public class InteractiveView extends BaseView {
             System.out.println("2. Listar todos los cultivos");
             System.out.println("3. Listar cultivos por bancal");
             System.out.println("4. Exportar / importar (JSON)");
+            System.out.println("5. Agenda (próximos 7 días)");
             System.out.println("0. Salir");
 
-            opcion = Esdia.readInt("Opción: ", 0, 4);
+            opcion = Esdia.readInt("Opción: ", 0, 5);
 
             switch (opcion) {
                 case 1:
@@ -55,11 +57,14 @@ public class InteractiveView extends BaseView {
                 case 4:
                     menuExportarImportar();
                     break;
+                case 5:
+                    agenda();
+                    break;
                 case 0:
                     finalizar();
                     break;}
-        } while (opcion != 0);}
-
+        } while (opcion != 0);
+    }
         
  @Override
     public void mostrarMensaje(String mensaje) {
@@ -168,6 +173,10 @@ public class InteractiveView extends BaseView {
         int dias = Esdia.readInt("Días hasta la cosecha (1-730): ", 1, 730);
         // El máximo de días entre riegos lo limito a los días que tarda en cosecharse
         int riego = Esdia.readInt("Regar cada cuántos días: ", 1, dias);
+        // aviso de rotación antes de crear el cultivo
+        if (!confirmarRotacion(familia, bancal, fecha, null)) {
+            mostrarMensaje("Operación cancelada.");
+            return;}
 
         try {
             // Se lo mando al controlador y que él se encargue de validarlo y guardarlo
@@ -304,6 +313,10 @@ public class InteractiveView extends BaseView {
         LocalDate fecha = leerFechaOpcional("Fecha de siembra", c.getFechaSiembra());
         int dias = leerEnteroOpcional("Días hasta la cosecha", c.getDiasHastaCosecha(), 1, 730);
         int riego = leerEnteroOpcional("Riego cada (días)", c.getRiegoCadaDias(), 1, dias);
+    // paso "c" para que no choque consigo mismo al editar
+        if (!confirmarRotacion(familia, bancal, fecha, c)) {
+            mostrarMensaje("Modificación cancelada.");
+            return;}
 
         try {
             controlador.modificarCultivo(c, especie, familia, bancal, fecha, dias, riego);
@@ -412,5 +425,57 @@ public class InteractiveView extends BaseView {
             }
         } catch (Exception e) {
             mostrarError(e.getMessage());
-        }}}
-    
+        }}
+
+        // Comprueba rotación y pregunta si seguir en caso de conflicto
+    private boolean confirmarRotacion(Familia familia, String bancal, LocalDate fecha, Cultivo excluir) {
+        try {
+            List<Cultivo> conflictos = controlador.getConflictosRotacion(familia, bancal, fecha, excluir);
+            if (conflictos.isEmpty()) {
+                return true;}
+
+            System.out.println("\n¡AVISO DE ROTACIÓN! En el bancal " + bancal.trim().toUpperCase()
+                    + " hay cultivos de la misma familia (" + familia + ") a menos de 3 años:");
+            for (Cultivo otro : conflictos) {
+                System.out.println("  - " + otro.getEspecie() + ", sembrado el "
+                        + otro.getFechaSiembra().format(FORMATO_FECHA));}
+            return Esdia.siOno("¿Quieres continuar de todas formas?");
+        } catch (Exception e) {
+            mostrarError(e.getMessage());
+            return false;}}
+
+    // Agenda de tareas pendientes en los próximos 7 días o atrasadas
+    private void agenda() {
+        boolean seguir = true;
+
+        // recargo la lista en cada vuelta para que desaparezcan las que voy marcando
+        while (seguir) {
+            try {
+                List<TareaCultivo> pendientes = controlador.getAgenda();
+
+                System.out.println("\n--- AGENDA (próximos 7 días y atrasadas) ---");
+                if (pendientes.isEmpty()) {
+                    mostrarMensaje("No hay tareas pendientes en los próximos 7 días.");
+                    return;}
+
+                for (int i = 0; i < pendientes.size(); i++) {
+                    TareaCultivo tc = pendientes.get(i);
+                    Tarea t = tc.getTarea();
+                    System.out.println((i + 1) + ". " + t.getFecha().format(FORMATO_FECHA)
+                            + " " + t.getTipo() + " - " + tc.getCultivo().getEspecie()
+                            + " (" + tc.getCultivo().getBancal() + ")"
+                            + (controlador.isAtrasada(t) ? " ¡ATRASADA!" : ""));}
+
+                int n = Esdia.readInt("Número de tarea para marcarla como completada (0 = volver): ",
+                        0, pendientes.size());
+                if (n == 0) {
+                    seguir = false;
+                } else {
+                    TareaCultivo elegida = pendientes.get(n - 1);
+                    controlador.marcarCompletada(elegida.getCultivo(), elegida.getTarea(), true);
+                    mostrarMensaje("Tarea completada.");}
+            } catch (Exception e) {
+                mostrarError(e.getMessage());
+                seguir = false;}
+            }
+        }}
