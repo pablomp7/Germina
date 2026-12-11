@@ -302,4 +302,43 @@ public class Model {
         if (!importados.isEmpty()) {
             guardarSiProcede();}
         return new ResultadoImportacion(importados, omitidos);}
-}
+
+    // Rotación de cultivos
+    // hay conflicto si en el mismo bancal hay otro cultivo de la misma familia (salvo OTRAS) a menos de 3 años
+    public List<Cultivo> getConflictosRotacion(Familia familia, String bancal, LocalDate fechaSiembra,
+            Cultivo excluir) throws RepositoryException {
+
+        List<Cultivo> conflictos = new ArrayList<>();
+
+        if (familia == null || bancal == null || fechaSiembra == null || familia == Familia.OTRAS) {
+            return conflictos;}
+
+        String bancalNormalizado = normalizarBancal(bancal);
+        LocalDate desde = fechaSiembra.minusYears(3);
+        LocalDate hasta = fechaSiembra.plusYears(3);
+
+        for (Cultivo otro : repositorio.getTodosLosCultivos()) {
+            // al modificar un cultivo lo excluyo para que no choque consigo mismo
+            if (otro.equals(excluir)) {continue;}
+            if (otro.getFamilia() == familia
+                    && otro.getBancal().equals(bancalNormalizado)
+                    && otro.getFechaSiembra().isAfter(desde)
+                    && otro.getFechaSiembra().isBefore(hasta)) {conflictos.add(otro);}}
+        return conflictos;}
+
+    // Agenda: tareas pendientes hasta dentro de 7 días (incluye las atrasadas)
+    public List<TareaCultivo> getAgenda() throws RepositoryException {
+        LocalDate limite = hoy().plusDays(7);
+        List<TareaCultivo> agenda = new ArrayList<>();
+
+        for (Cultivo c : repositorio.getTodosLosCultivos()) {
+            for (Tarea t : c.getTareas()) {if (!t.isCompletada() && !t.getFecha().isAfter(limite)) {
+                    agenda.add(new TareaCultivo(c, t));}}}
+        ordenarTareas(agenda);
+        return agenda;}
+
+    // ordeno por fecha y, si coinciden, por especie
+    private void ordenarTareas(List<TareaCultivo> lista) {
+        lista.sort(Comparator.comparing((TareaCultivo tc) -> tc.getTarea().getFecha())
+                .thenComparing(tc -> tc.getCultivo().getEspecie()));}
+    }

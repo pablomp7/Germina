@@ -15,6 +15,7 @@ import model.Tarea;
 import model.TipoTarea;
 import model.ResultadoImportacion;
 import model.BackupIOException;
+import model.TareaCultivo;
 
 public class Controller {
 
@@ -93,6 +94,10 @@ public class Controller {
         return modelo.importarCultivos(nombreFichero);
     }
 
+    public List<Cultivo> getConflictosRotacion(Familia familia, String bancal, LocalDate fechaSiembra,
+            Cultivo excluir) throws RepositoryException {
+        return modelo.getConflictosRotacion(familia, bancal, fechaSiembra, excluir);}
 
-}
+    public List<TareaCultivo> getAgenda() throws RepositoryException {
+        return modelo.getAgenda();}}
 
