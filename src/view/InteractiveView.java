@@ -225,15 +225,6 @@ public class InteractiveView extends BaseView {
         if (n != 0) {
             mostrarDetalle(cultivos.get(n - 1));}}
 
-            
-        // Uso el ternario al final para añadir la etiqueta solo si ya está cosechado
-        for (int i = 0; i < cultivos.size(); i++) {
-            Cultivo c = cultivos.get(i);
-            System.out.println((i + 1) + ". " + c.getEspecie() + " | " + c.getBancal()
-                    + " | siembra: " + c.getFechaSiembra().format(FORMATO_FECHA)
-                    + (c.isCosechado() ? " | COSECHADO" : ""));}
-    
-    
     // Submenú del cultivo seleccionado
     private void mostrarDetalle(Cultivo c) {
         boolean seguir = true;
