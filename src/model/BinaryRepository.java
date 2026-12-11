@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.nio.file.StandardCopyOption;
 
 
 public class BinaryRepository implements IRepository {
@@ -36,11 +37,15 @@ public class BinaryRepository implements IRepository {
 
     @Override
     public void guardar() throws RepositoryException {
-        try (ObjectOutputStream oos = new ObjectOutputStream(Files.newOutputStream(ruta))) {
-            oos.writeObject(cultivos);
+        // guardo primero en un temporal y luego reemplazo el original por si falla a mitad
+        Path temporal = Paths.get(System.getProperty("user.home"), "germina.bin.tmp");
+        try {
+            try (ObjectOutputStream oos = new ObjectOutputStream(Files.newOutputStream(temporal))) {
+                oos.writeObject(cultivos);
+            }
+            Files.move(temporal, ruta, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             throw new RepositoryException("No se han podido guardar los datos en " + ruta, e);}}
-
 
 
     @Override
