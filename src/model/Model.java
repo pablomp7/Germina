@@ -167,6 +167,69 @@ public class Model {
         guardarSiProcede();}
 
 
+// Gestión de tareas
+// añado una tarea manual (false porque no es de las automáticas)
+    public void agregarTareaManual(Cultivo c, TipoTarea tipo, LocalDate fecha, String descripcion)
+            throws HuertoException, RepositoryException {
+
+        validarTarea(tipo, fecha, descripcion);
+        c.getTareas().add(new Tarea(tipo, fecha, descripcion.trim(), false));
+
+        // por si justo añaden una de cosecha ya hecha o algo así
+        recalcularCosechado(c);
+        repositorio.modificarCultivo(c);
+        guardarSiProcede();}
+
+
+    public void modificarTarea(Cultivo c, Tarea t, TipoTarea tipo, LocalDate fecha, String descripcion)
+            throws HuertoException, RepositoryException {
+
+        comprobarPertenece(c, t);
+        validarTarea(tipo, fecha, descripcion);
+
+        t.setTipo(tipo);
+        t.setFecha(fecha);
+        t.setDescripcion(descripcion.trim());
+
+
+        // recalculo por si le han cambiado el tipo a COSECHA o se lo han quitado
+        recalcularCosechado(c);
+        repositorio.modificarCultivo(c);
+        guardarSiProcede();}
+
+
+    public void eliminarTarea(Cultivo c, Tarea t) throws HuertoException, RepositoryException {
+        comprobarPertenece(c, t);
+        c.getTareas().remove(t);
+
+        // si borramos la de cosecha completada, el cultivo deja de estar cosechado
+        recalcularCosechado(c);
+        repositorio.modificarCultivo(c);
+        guardarSiProcede();}
+
+    // marca o desmarca la tarea como hecha
+    public void marcarCompletada(Cultivo c, Tarea t, boolean completada)
+            throws HuertoException, RepositoryException {
+
+        comprobarPertenece(c, t);
+        t.setCompletada(completada);
+
+        // si es la de cosecha, actualiza el estado del cultivo
+        recalcularCosechado(c);
+        repositorio.modificarCultivo(c);
+        guardarSiProcede();}
+
+    // tareas del cultivo ordenadas por fecha y tipo
+    public List<Tarea> getTareasOrdenadas(Cultivo c) {
+        List<Tarea> lista = new ArrayList<>(c.getTareas());
+        lista.sort(Comparator.comparing(Tarea::getFecha).thenComparing(Tarea::getTipo));
+        return lista;}
+
+
+    public boolean isAtrasada(Tarea t) {
+        return t.isAtrasada(hoy());}
+
+
     // Listado completo, más recientes primero
         public List<Cultivo> getCultivosPorFechaSiembra() throws RepositoryException {
         List<Cultivo> lista = new ArrayList<>(repositorio.getTodosLosCultivos());
