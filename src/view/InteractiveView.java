@@ -10,6 +10,7 @@ import java.util.List;
 import es.usal.progiii.tools.Esdia;
 import model.Cultivo;
 import model.Familia;
+import model.ResultadoImportacion;
 import model.Tarea;
 import model.TipoTarea;
 
@@ -377,4 +378,39 @@ public class InteractiveView extends BaseView {
                     break;}
         } catch (Exception e) {mostrarError(e.getMessage());}}
     
-                }
+
+
+        //Exportar e importar el menu
+
+        private void menuExportarImportar() {
+        System.out.println("\n--- EXPORTAR / IMPORTAR ---");
+        System.out.println("1. Exportar cultivos a un fichero JSON");
+        System.out.println("2. Importar cultivos desde un fichero JSON");
+        System.out.println("0. Volver");
+
+        int opcion = Esdia.readInt("Opción: ", 0, 2);
+
+        try {
+            switch (opcion) 
+                case 1:
+                    String destino = Esdia.readString_ne("Nombre del fichero (en tu carpeta personal, ej. huerto.json): ");
+                    controlador.exportarCultivos(destino);
+                    mostrarMensaje("Cultivos exportados a " + destino.trim());
+                    break;
+                case 2:
+                    String origen = Esdia.readString_ne("Nombre del fichero a importar (en tu carpeta personal): ");
+                    ResultadoImportacion r = controlador.importarCultivos(origen);
+
+                    mostrarMensaje("Cultivos importados: " + r.getImportados().size());
+                    for (Cultivo c : r.getImportados()) {
+                        System.out.println("  - " + c);}
+                    if (r.getOmitidos() > 0) {
+                        mostrarMensaje("Omitidos (id repetido o datos no válidos): " + r.getOmitidos());}
+                    break;
+                case 0:
+                    break;
+            }
+        } catch (Exception e) {
+            mostrarError(e.getMessage());
+        }}
+    

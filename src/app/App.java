@@ -7,6 +7,7 @@ import model.IRepository;
 import model.Model;
 import view.BaseView;
 import view.InteractiveView;
+import model.JSONBackupIO;
 
 
 public class App {
@@ -40,7 +41,7 @@ public class App {
 
 // ahora hago el MVC con los tipos abstractos
         IRepository repositorio = new BinaryRepository();
-        IBackupIO exportador = null;
+        IBackupIO exportador = new JSONBackupIO();
         Model modelo = new Model(repositorio, exportador, guardarCadaOperacion);
 
         BaseView vista = new InteractiveView(ascii);
