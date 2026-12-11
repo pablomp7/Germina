@@ -36,5 +36,22 @@ public class App {
 
             } else {mostrarUso();
                 return;
-            }
-        }}}
+            }}
+
+// ahora hago el MVC con los tipos abstractos
+        IRepository repositorio = new BinaryRepository();
+        IBackupIO exportador = null; // TODO: JSONBackupIO (bloque 5)
+        Model modelo = new Model(repositorio, exportador, guardarCadaOperacion);
+
+        BaseView vista = new InteractiveView(ascii);
+        Controller controlador = new Controller(modelo, vista);
+        controlador.iniciar();}
+
+    private static void mostrarUso() {
+        System.out.println("Uso: java -jar germina.jar [--save each|exit] [--ascii]");
+        System.out.println("  --save each   guarda tras cada operación");
+        System.out.println("  --save exit   guarda solo al salir (por defecto)");
+        System.out.println("  --ascii       calendario solo con caracteres ASCII");
+    }
+}
+}
