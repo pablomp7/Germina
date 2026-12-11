@@ -59,6 +59,17 @@ public class Controller {
     public void eliminarCultivo(Cultivo c) throws RepositoryException {
         modelo.eliminarCultivo(c);}
 
+// métodos puente modelooo para las tareas
+    public void agregarTareaManual(Cultivo c, TipoTarea tipo, LocalDate fecha, String descripcion)
+            throws HuertoException, RepositoryException {modelo.agregarTareaManual(c, tipo, fecha, descripcion);}
+    public void modificarTarea(Cultivo c, Tarea t, TipoTarea tipo, LocalDate fecha, String descripcion)
+            throws HuertoException, RepositoryException {modelo.modificarTarea(c, t, tipo, fecha, descripcion);}
+    public void eliminarTarea(Cultivo c, Tarea t) throws HuertoException, RepositoryException {modelo.eliminarTarea(c, t);}
+    public void marcarCompletada(Cultivo c, Tarea t, boolean completada)
+            throws HuertoException, RepositoryException {modelo.marcarCompletada(c, t, completada);}
+    public List<Tarea> getTareasOrdenadas(Cultivo c) {return modelo.getTareasOrdenadas(c);}
+    public boolean isAtrasada(Tarea t) {return modelo.isAtrasada(t);}
+
 
     public List<Cultivo> getCultivosPorFechaSiembra() throws RepositoryException {return modelo.getCultivosPorFechaSiembra();}
 
