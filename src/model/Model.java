@@ -121,7 +121,7 @@ public class Model {
 
         
 
-public Cultivo agregarCultivo(String especie, Familia familia, String bancal, LocalDate fechaSiembra,
+    public Cultivo agregarCultivo(String especie, Familia familia, String bancal, LocalDate fechaSiembra,
             int diasHastaCosecha, int riegoCadaDias) throws HuertoException, RepositoryException {
 
         validarDatos(especie, familia, bancal, fechaSiembra, diasHastaCosecha, riegoCadaDias);
@@ -133,8 +133,39 @@ public Cultivo agregarCultivo(String especie, Familia familia, String bancal, Lo
 
         repositorio.agregarCultivo(c);
         guardarSiProcede();
-        return c;
+        return c;}
+
+
+    public void modificarCultivo(Cultivo c, String especie, Familia familia, String bancal,
+            LocalDate fechaSiembra, int diasHastaCosecha, int riegoCadaDias)
+            throws HuertoException, RepositoryException {
+
+        validarDatos(especie, familia, bancal, fechaSiembra, diasHastaCosecha, riegoCadaDias);
+
+        // solo regenero si cambian parámetros que afectan a fechas o descripción
+        boolean regenerar = !c.getEspecie().equals(especie.trim()) || !c.getFechaSiembra().equals(fechaSiembra) || c.getDiasHastaCosecha() != diasHastaCosecha
+                || c.getRiegoCadaDias() != riegoCadaDias;
+
+        c.setEspecie(especie.trim());
+        c.setFamilia(familia);
+        c.setBancal(normalizarBancal(bancal));
+        c.setFechaSiembra(fechaSiembra);
+        c.setDiasHastaCosecha(diasHastaCosecha);
+        c.setRiegoCadaDias(riegoCadaDias);
+
+        if (regenerar) {             // borro las generadas pendientes; las completadas y manuales se conservan
+            c.getTareas().removeIf(t -> t.isGenerada() && !t.isCompletada());
+            generarTareas(c);}
+
+        recalcularCosechado(c);
+        repositorio.modificarCultivo(c);
+        guardarSiProcede();
     }
+
+    public void eliminarCultivo(Cultivo c) throws RepositoryException {
+        repositorio.eliminarCultivo(c);
+        guardarSiProcede();}
+
 
     // Listado completo, más recientes primero
         public List<Cultivo> getCultivosPorFechaSiembra() throws RepositoryException {
