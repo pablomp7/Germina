@@ -255,4 +255,51 @@ public class Model {
         for (Cultivo c : repositorio.getTodosLosCultivos()) {
             bancales.add(c.getBancal());}
         return new ArrayList<>(bancales);}
+
+    // Exportación e importación de cultivos
+    public void exportarCultivos(String nombreFichero) throws BackupIOException, RepositoryException {
+        exportador.exportarCultivos(repositorio.getTodosLosCultivos(), nombreFichero);}
+
+    // compruebo que el cultivo leído del JSON tiene los campos obligatorios bien
+    private boolean esCultivoValido(Cultivo c) {
+        if (c == null || c.getId() == null) {return false;}
+        try {
+            validarDatos(c.getEspecie(), c.getFamilia(), c.getBancal(), c.getFechaSiembra(), c.getDiasHastaCosecha(), c.getRiegoCadaDias());
+        } catch (HuertoException e) {
+            return false;}
+        if (c.getTareas() == null) {
+            c.setTareas(new ArrayList<>());}
+        for (Tarea t : c.getTareas()) {
+            if (t == null || t.getId() == null || t.getTipo() == null || t.getFecha() == null) {
+                return false;}}
+        return true;}
+
+    // si el cultivo no es válido o ya existe otro con su mismo id (en memoria o repetido en el fichero), lo omito
+    public ResultadoImportacion importarCultivos(String nombreFichero)
+            throws BackupIOException, RepositoryException {
+
+        List<Cultivo> leidos = exportador.importarCultivos(nombreFichero);
+
+        Set<UUID> idsExistentes = new HashSet<>();
+        for (Cultivo existente : repositorio.getTodosLosCultivos()) {
+            idsExistentes.add(existente.getId());}
+
+        List<Cultivo> importados = new ArrayList<>();
+        int omitidos = 0;
+
+        for (Cultivo c : leidos) {
+            if (!esCultivoValido(c) || idsExistentes.contains(c.getId())) {
+                omitidos++;
+                continue;}
+            c.setEspecie(c.getEspecie().trim());
+            c.setBancal(normalizarBancal(c.getBancal()));
+            recalcularCosechado(c);
+
+            repositorio.agregarCultivo(c);
+            idsExistentes.add(c.getId());
+            importados.add(c);}
+
+        if (!importados.isEmpty()) {
+            guardarSiProcede();}
+        return new ResultadoImportacion(importados, omitidos);}
 }
