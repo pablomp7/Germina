@@ -341,4 +341,29 @@ public class Model {
     private void ordenarTareas(List<TareaCultivo> lista) {
         lista.sort(Comparator.comparing((TareaCultivo tc) -> tc.getTarea().getFecha())
                 .thenComparing(tc -> tc.getCultivo().getEspecie()));}
-    }
+   
+    // Consulta filtrada para el calendario (bancal y tipo a null significa "todos")
+    public List<TareaCultivo> getTareas(LocalDate desde, LocalDate hasta, String bancal, TipoTarea tipo)
+            throws HuertoException, RepositoryException {
+
+        if (desde == null || hasta == null || desde.isAfter(hasta)) {
+            throw new HuertoException("El rango de fechas no es válido");}
+
+        String bancalNormalizado = (bancal == null) ? null : normalizarBancal(bancal);
+        List<TareaCultivo> resultado = new ArrayList<>();
+
+        for (Cultivo c : repositorio.getTodosLosCultivos()) {
+            if (bancalNormalizado != null && !c.getBancal().equals(bancalNormalizado)) {
+                continue;}
+            for (Tarea t : c.getTareas()) {
+                boolean dentro = !t.getFecha().isBefore(desde) && !t.getFecha().isAfter(hasta);
+                boolean tipoOk = (tipo == null) || t.getTipo() == tipo;
+                if (dentro && tipoOk) {
+                    resultado.add(new TareaCultivo(c, t));}}}
+
+        ordenarTareas(resultado);
+        return resultado;}
+    
+    
+    
+            }

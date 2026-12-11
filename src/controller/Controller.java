@@ -75,6 +75,9 @@ public class Controller {
     public List<Tarea> getTareasOrdenadas(Cultivo c) {return modelo.getTareasOrdenadas(c);}
     public boolean isAtrasada(Tarea t) {return modelo.isAtrasada(t);}
 
+    public List<TareaCultivo> getTareas(LocalDate desde, LocalDate hasta, String bancal, TipoTarea tipo)
+            throws HuertoException, RepositoryException {
+        return modelo.getTareas(desde, hasta, bancal, tipo);}
 
     public List<Cultivo> getCultivosPorFechaSiembra() throws RepositoryException {return modelo.getCultivosPorFechaSiembra();}
 
