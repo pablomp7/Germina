@@ -13,6 +13,7 @@ import model.Familia;
 
 public class InteractiveView extends BaseView {
 
+    // Me guardo el formato aquí para no tener que escribirlo cada vez que pido o muestro una fecha
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private boolean modoAscii;
     public InteractiveView(boolean modoAscii) {
@@ -27,6 +28,7 @@ public class InteractiveView extends BaseView {
 
         int opcion;
 
+        // Bucle principal del menú, de aquí no salgo hasta que pulse el 0
         do {
             System.out.println("\n--- MENÚ PRINCIPAL ---");
             System.out.println("1. Nuevo cultivo");
@@ -58,10 +60,12 @@ public class InteractiveView extends BaseView {
 
     @Override
     public void mostrarError(String mensaje) {
+        // Uso las constantes de Esdia para que los errores salgan en rojo y se vean bien
         System.out.println(Esdia.ANSI_RED + "ERROR: " + mensaje + Esdia.ANSI_RESET);}
 
     @Override
     public void finalizar() {
+        // Aviso al controlador antes de cerrar para que guarde los datos en el fichero
         controlador.finalizar();
         System.out.println("¡Hasta pronto!");}
 
@@ -74,18 +78,22 @@ public class InteractiveView extends BaseView {
             try {
                 return LocalDate.parse(texto.trim(), FORMATO_FECHA);
             } catch (DateTimeParseException e) {
+                // Si el formato falla, salto al catch y vuelvo a empezar el bucle
                 mostrarError("Fecha no válida, prueba otra vez");}}}
 
     private Familia leerFamilia() {
+        // Saco todos los valores del enum para pintarlos numerados desde el 1
         Familia[] familias = Familia.values();
         System.out.println("Familias disponibles:");
         for (int i = 0; i < familias.length; i++) {
             System.out.println((i + 1) + ". " + familias[i] + " (" + familias[i].getEjemplos() + ")");}
         int n = Esdia.readInt("Elige la familia: ", 1, familias.length);
+        // Resto 1 porque al usuario le muestro desde el 1 pero el array empieza en 0
         return familias[n - 1];}
 
     private String leerBancal() {
         try {
+            // Le enseño al usuario los bancales que ya existen por si quiere reutilizar uno
             List<String> bancales = controlador.getBancales();
             if (bancales.isEmpty()) {
                 System.out.println("Todavía no hay bancales, escribe uno nuevo.");
@@ -94,3 +102,79 @@ public class InteractiveView extends BaseView {
         } catch (Exception e) {
             mostrarError(e.getMessage());}
         return Esdia.readString_ne("Bancal (puedes escribir uno nuevo): ");}
+
+
+          // Opciones del menú
+
+    private void nuevoCultivo() {
+        System.out.println("\n--- NUEVO CULTIVO ---");
+
+        String especie = Esdia.readString_ne("Especie: ");
+        Familia familia = leerFamilia();
+        String bancal = leerBancal();
+        LocalDate fecha = leerFecha("Fecha de siembra");
+        int dias = Esdia.readInt("Días hasta la cosecha (1-730): ", 1, 730);
+        // El máximo de días entre riegos lo limito a los días que tarda en cosecharse
+        int riego = Esdia.readInt("Regar cada cuántos días: ", 1, dias);
+
+        try {
+            // Se lo mando al controlador y que él se encargue de validarlo y guardarlo
+            Cultivo c = controlador.agregarCultivo(especie, familia, bancal, fecha, dias, riego);
+            mostrarMensaje("Cultivo creado: " + c);
+        
+
+
+        } catch (Exception e) {
+            // Si el modelo lanza HuertoException o falla el guardado, lo pillo aquí para que no pete el programa
+            mostrarError(e.getMessage());
+        }}
+
+    
+        private void listarTodos() {
+        try {
+            mostrarListado(controlador.getCultivosPorFechaSiembra());
+        } catch (Exception e) {
+            mostrarError(e.getMessage());}}
+
+
+
+
+
+    
+            private void listarPorBancal() {
+        try {
+            List<String> bancales = controlador.getBancales();
+            if (bancales.isEmpty()) {
+                mostrarMensaje("No hay bancales todavía.");
+                return;}
+
+            // Muestro la lista numerada para elegir uno sin tener que escribirlo a mano
+            for (int i = 0; i < bancales.size(); i++) {
+                System.out.println((i + 1) + ". " + bancales.get(i));
+            }
+            int n = Esdia.readInt("Elige bancal: ", 1, bancales.size());
+
+
+            mostrarListado(controlador.getCultivosPorBancal(bancales.get(n - 1)));
+        } catch (Exception e) {
+            mostrarError(e.getMessage());}}
+
+    
+
+
+        private void mostrarListado(List<Cultivo> cultivos) {
+        if (cultivos.isEmpty()) {
+            mostrarMensaje("No hay cultivos que mostrar.");
+            return;}
+
+        
+
+            
+        // Uso el ternario al final para añadir la etiqueta solo si ya está cosechado
+        for (int i = 0; i < cultivos.size(); i++) {
+            Cultivo c = cultivos.get(i);
+            System.out.println((i + 1) + ". " + c.getEspecie() + " | " + c.getBancal()
+                    + " | siembra: " + c.getFechaSiembra().format(FORMATO_FECHA)
+                    + (c.isCosechado() ? " | COSECHADO" : ""));}
+    }
+}
