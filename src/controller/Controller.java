@@ -9,6 +9,8 @@ import model.HuertoException;
 import model.Model;
 import model.RepositoryException;
 import view.BaseView;
+import model.Tarea;
+import model.TipoTarea;
 
 public class Controller {
 
@@ -49,6 +51,14 @@ public class Controller {
     public Cultivo agregarCultivo(String especie, Familia familia, String bancal, LocalDate fechaSiembra,
             int diasHastaCosecha, int riegoCadaDias) throws HuertoException, RepositoryException {
         return modelo.agregarCultivo(especie, familia, bancal, fechaSiembra, diasHastaCosecha, riegoCadaDias);}
+
+    public void modificarCultivo(Cultivo c, String especie, Familia familia, String bancal,
+            LocalDate fechaSiembra, int diasHastaCosecha, int riegoCadaDias)
+            throws HuertoException, RepositoryException {modelo.modificarCultivo(c, especie, familia, bancal, fechaSiembra, diasHastaCosecha, riegoCadaDias);}
+
+    public void eliminarCultivo(Cultivo c) throws RepositoryException {
+        modelo.eliminarCultivo(c);}
+
 
     public List<Cultivo> getCultivosPorFechaSiembra() throws RepositoryException {return modelo.getCultivosPorFechaSiembra();}
 
