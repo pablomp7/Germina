@@ -117,6 +117,27 @@ public class InteractiveView extends BaseView {
         // Resto 1 porque al usuario le muestro desde el 1 pero el array empieza en 0
         return familias[n - 1];}
 
+    private Familia leerFamiliaOpcional(Familia actual) {
+        Familia[] familias = Familia.values();
+        for (int i = 0; i < familias.length; i++) {
+            System.out.println((i + 1) + ". " + familias[i] + " (" + familias[i].getEjemplos() + ")");}
+        int n = Esdia.readInt("Familia [" + actual + "] (0 = igual): ", 0, familias.length);
+        return n == 0 ? actual : familias[n - 1];}
+
+    private TipoTarea leerTipoTarea() {
+        TipoTarea[] tipos = TipoTarea.values();
+        for (int i = 0; i < tipos.length; i++) {
+            System.out.println((i + 1) + ". " + tipos[i]);}
+        int n = Esdia.readInt("Tipo de tarea: ", 1, tipos.length);return tipos[n - 1];}
+
+    private TipoTarea leerTipoTareaOpcional(TipoTarea actual) {
+        TipoTarea[] tipos = TipoTarea.values();
+        for (int i = 0; i < tipos.length; i++) {
+            System.out.println((i + 1) + ". " + tipos[i]);}
+        int n = Esdia.readInt("Tipo [" + actual + "] (0 = igual): ", 0, tipos.length); return n == 0 ? actual : tipos[n - 1];}
+
+
+
     private String leerBancal() {
         try {
             // Le enseño al usuario los bancales que ya existen por si quiere reutilizar uno
@@ -188,12 +209,21 @@ public class InteractiveView extends BaseView {
     
 
 
-        private void mostrarListado(List<Cultivo> cultivos) {
+    // sirve para los dos listados; al final deja elegir uno para abrir el detalle
+    private void mostrarListado(List<Cultivo> cultivos) {
         if (cultivos.isEmpty()) {
             mostrarMensaje("No hay cultivos que mostrar.");
             return;}
 
-        
+        for (int i = 0; i < cultivos.size(); i++) {
+            Cultivo c = cultivos.get(i);
+            System.out.println((i + 1) + ". " + c.getEspecie() + " | " + c.getBancal()
+                    + " | siembra: " + c.getFechaSiembra().format(FORMATO_FECHA)
+                    + (c.isCosechado() ? " | COSECHADO" : ""));}
+
+        int n = Esdia.readInt("Número de cultivo para ver el detalle (0 = volver): ", 0, cultivos.size());
+        if (n != 0) {
+            mostrarDetalle(cultivos.get(n - 1));}}
 
             
         // Uso el ternario al final para añadir la etiqueta solo si ya está cosechado
@@ -202,5 +232,17 @@ public class InteractiveView extends BaseView {
             System.out.println((i + 1) + ". " + c.getEspecie() + " | " + c.getBancal()
                     + " | siembra: " + c.getFechaSiembra().format(FORMATO_FECHA)
                     + (c.isCosechado() ? " | COSECHADO" : ""));}
-    }
-}
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+                }
