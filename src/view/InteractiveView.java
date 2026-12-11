@@ -10,6 +10,8 @@ import java.util.List;
 import es.usal.progiii.tools.Esdia;
 import model.Cultivo;
 import model.Familia;
+import model.Tarea;
+import model.TipoTarea;
 
 public class InteractiveView extends BaseView {
 
@@ -80,6 +82,30 @@ public class InteractiveView extends BaseView {
             } catch (DateTimeParseException e) {
                 // Si el formato falla, salto al catch y vuelvo a empezar el bucle
                 mostrarError("Fecha no válida, prueba otra vez");}}}
+
+// pa modificar. si pulsa intro sin escribir nada se queda con el valor que tenía
+    private String leerTextoOpcional(String nombre, String actual) {
+        String texto = Esdia.readString(nombre + " [" + actual + "] (intro = igual): ").trim();
+        return texto.isEmpty() ? actual : texto;}
+
+    private LocalDate leerFechaOpcional(String nombre, LocalDate actual) {
+        while (true) {
+            String texto = Esdia.readString(nombre + " [" + actual.format(FORMATO_FECHA) + "] (intro = igual): ").trim();
+            if (texto.isEmpty()) {return actual;}
+            try {return LocalDate.parse(texto, FORMATO_FECHA);
+            } catch (DateTimeParseException e) {mostrarError("Fecha no válida (dd/mm/aaaa)");}}}
+
+    private int leerEnteroOpcional(String nombre, int actual, int min, int max) {
+        while (true) {
+            String texto = Esdia.readString(nombre + " [" + actual + "] (intro = igual): ").trim();
+            if (texto.isEmpty()) {
+                return actual;}
+            try {
+                int n = Integer.parseInt(texto);
+                if (n >= min && n <= max) {
+                    return n;}
+                mostrarError("Tiene que estar entre " + min + " y " + max);
+            } catch (NumberFormatException e) {mostrarError("Número no válido");}}}
 
     private Familia leerFamilia() {
         // Saco todos los valores del enum para pintarlos numerados desde el 1
